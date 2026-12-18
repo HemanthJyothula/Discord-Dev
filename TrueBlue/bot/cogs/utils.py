@@ -1,8 +1,6 @@
 import discord
-from discord.ext import commands
-from datetime import datetime
 from discord import app_commands
-from zoneinfo import ZoneInfo
+from discord.ext import commands
 
 class MyCommands(commands.Cog):
     def __init__(self, bot):
@@ -34,7 +32,7 @@ class MyCommands(commands.Cog):
     async def reload(self, interaction: discord.Interaction, cog: str):
         if not await self.bot.is_owner(interaction.user): await interaction.response.send_message("You are not authorized to use this command.",ephemeral=True); return
         try:
-            await self.bot.reload_extension(f"cogs.{cog}")
+            await self.bot.reload_extension(f"{self.bot.cog_module_prefix}.{cog}")
             await interaction.response.send_message(f"Reloaded all cogs`{cog}`.", ephemeral=True)
         except commands.ExtensionError as e:
             await interaction.response.send_message(f"Failed to load updated cogs: `{e}`", ephemeral=True)

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trueblue-discord-bot"
+version = "0.1.0"
+description = "A modular Discord bot built with discord.py."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "discord.py>=2.7,<3.0",
+    "python-dotenv>=1.2,<2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["bot*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["F", "I"]

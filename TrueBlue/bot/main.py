@@ -1,15 +1,16 @@
 import asyncio
 import logging
 import os
+from pathlib import Path
+
 import discord
-from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
-from pathlib import Path
 
 # ---- Initialization ----
 ROOT_DIR = Path(__file__).resolve().parent
 COGS_DIR = ROOT_DIR / "cogs"
+COG_MODULE_PREFIX = f"{__package__}.cogs" if __package__ else "cogs"
 load_dotenv(ROOT_DIR / ".env")
 TOKEN = os.getenv("DISCORD_TOKEN")
 if not TOKEN: raise RuntimeError("DISCORD_TOKEN is not configured.")
@@ -27,6 +28,7 @@ class Bot(commands.Bot):
         super().__init__(command_prefix=commands.when_mentioned,intents=intents)
         self.root_dir = ROOT_DIR
         self.cogs_dir = COGS_DIR
+        self.cog_module_prefix = COG_MODULE_PREFIX
 
     async def setup_hook(self) -> None:
         await self.load_cogs()
@@ -36,7 +38,8 @@ class Bot(commands.Bot):
         for file in sorted(self.cogs_dir.rglob("*.py")):
             if file.name.startswith("_"): continue
             relative = file.relative_to(ROOT_DIR)
-            module = ".".join(relative.with_suffix("").parts)
+            module_parts = relative.with_suffix("").parts
+            module = ".".join((__package__, *module_parts)) if __package__ else ".".join(module_parts)
             try:
                 await self.load_extension(module)
                 logger.info("Loaded cog: %s",module,)
@@ -45,8 +48,8 @@ class Bot(commands.Bot):
                 raise
 
     async def on_ready(self) -> None:
-#        self.tree.clear_commands(guild=None)
-#        await self.tree.sync()
+        # self.tree.clear_commands(guild=None)
+        # await self.tree.sync()
         for guild in self.guilds:
             self.tree.copy_global_to(guild=guild)
             synced = await self.tree.sync(guild=guild)
